@@ -24,3 +24,24 @@ let cli = mqtt::Client::new("tcp://localhost:1883").unwrap_or_else(|err| {
     process::exit(1);
 });
 ```
+## Connecting to the broker
+
+Once we have a client we can use it to connect to the broker using the _connect_ function. Like _new_ this can take a set of options, but for now we can use the defaults by specifying the Rust _Option_ enumeration value of **None**:
+```
+if let Err(err) = cli.connect(None) {
+    println!("Unable to connect: {:?}", err);
+    process::exit(1);
+}
+```
+This is a blocking network call, and won't return until the connection has succeeded or failed. It can fail for all the normal reasons that network connections fail: the server is down, it's unreachable, the name can't be resolved, there are security restrictions, etc. So it is imperative that a failed connection is handled properly. In a real system, it could be retried for a while. Here we just report the error and exit the application.
+
+Since _connect_ doesn't return anything useful on success (just the unit value), we only pattern match for the error and use it to report the failure to the user.
+
+## Creating and publishing messages
+
+When the client is connected we can start creating and publishing messages. An MQTT message has four fields that can be set by the application:
+* Topic - This is a UTF-8 string which the subscriber can match to receive messages.
+* Payload - Any arbitrary binary buffer.
+* QoS - The quality of service 0, 1, or 2.
+* Retained - Whether the broker should hold the last message published on the topic.
+
