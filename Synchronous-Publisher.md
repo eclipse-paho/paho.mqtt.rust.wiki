@@ -45,3 +45,27 @@ When the client is connected we can start creating and publishing messages. An M
 * QoS - The quality of service 0, 1, or 2.
 * Retained - Whether the broker should hold the last message published on the topic.
 
+Messages can be created with `Message::new()` (non-retained) and `Message::new_retained()` (retained) like this:
+```
+let msg = mqtt::Message::new("test", "Hello world!", 1);
+```
+The creates a message with the topic "test", a payload, "Hello world!", and a QoS of one. In this case, the payload is text, but could be any arbitrary binary which in this Rust client is anything convertible to Vec<8>.
+
+Once we have a message, it can be published to the broker using the client:
+```
+if let Err(e) = cli.publish(msg) {
+    println!("Error sending message: {:?}", e);
+}
+```
+With the synchronous client, this is a blocking call and won't return until the message is sent and acknowledged by the server according to the Quality of Service requested. In the case of QoS=0, the function simply queues the message for output and returns, possibly before the message is transmitted. But for QoS=1 or 2, the function will block until the message is transmitted and the proper acknowledgement(s) are received from the broker.
+
+## Disconnecting
+
+When all the messages have been sent, the connection to the server can be closed cleanly with a call to one of the disconnect functions, `Client::disconnect()` or `Client::disconnect_after(Duration)`. In the case of the synchronous client, we know that all QoS=1 or 2 messages have been sent and acknowledged, since the publish() calls block until this is done. But QoS=0 messages may still be queued up waiting for transmission. 
+
+Since these are only waiting on outbound transmission, and aren't waiting for acknowledgement from the server, an unbound wait for client shutdown is generally appropriate for the synchronous client:
+```
+cli.disconnect(None).unwrap();
+```
+
+This blocks until any remaining outbound messages are sent, then cleanly ends the client session. If a Last Will and Testament message was registered with the server it will be discarded without publication. The underlying network (TCP) connection is also shut down.
