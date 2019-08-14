@@ -15,6 +15,7 @@ The following instructions work on Mint 19 / Ubuntu 18.04. Other platforms shoul
 ## Install Bindgen
 
 [Bindgen Documentation](https://rust-lang.github.io/rust-bindgen/introduction.html)
+
 [Bindgen GitHub Repository](https://github.com/rust-lang/rust-bindgen)
 
 
@@ -95,7 +96,7 @@ $ bindgen wrapper.h -o bindings/bindings_paho_mqtt_c_1.3.1.rs \
 const PAHO_MQTT_C_VERSION: &'static str = "1.3.1";
 ```
 
-4. Update the _default_ traits for the C struct wrappers to account for any new fields added to the structs in the new version.
+4. Update the _default_ traits for the C struct wrappers to account for any new fields added to the structs in the new version. These are in _paho-mqtt-sys/src/lib.rs_
 
 Now, the _-sys_ wrapper crate should build:
 ```
